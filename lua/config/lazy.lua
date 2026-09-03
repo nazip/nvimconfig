@@ -135,3 +135,59 @@ vim.api.nvim_create_autocmd("BufReadCmd", {
     end)
   end,
 })
+
+-- Включаем управление заголовком в самом Neovim
+vim.opt.title = true
+
+-- Функция для получения чистого имени текущей папки проекта
+local function get_project_name()
+  local cwd = vim.fn.getcwd()
+  -- Пытаемся найти корень Git-репозитория
+  local git_dir = vim.fn.finddir('.git', cwd .. ';')
+  if git_dir ~= "" then
+    -- Если нашли Git, берем имя родительской папки для .git
+    return vim.fn.fnamemodify(vim.fn.fnamemodify(git_dir, ':p:h'), ':h:t')
+  else
+    -- Если не Git-проект, берем имя текущей директории
+    return vim.fn.fnamemodify(cwd, ':t')
+  end
+end
+
+-- Формируем строку заголовка: иконка коробки + имя проекта
+vim.opt.titlestring = "📦 " .. get_project_name()
+
+-- Дополнительная защита: принудительно отправляем заголовок в терминал при старте
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = function()
+    io.write(string.format("\27]0;📦 %s\7", get_project_name()))
+  end,
+})
+
+vim.api.nvim_create_autocmd({ "FileType", "BufNewFile", "BufRead" }, {
+  pattern = { "yaml", "*.yaml", "*.yml" },
+  callback = function()
+    vim.opt_local.foldmethod = "indent"
+  end,
+})
+
+local fold_group = vim.api.nvim_create_augroup("AutoFold", { clear = true })
+
+-- Сохраняем состояние вкладок при закрытии файла или выходе из Neovim
+vim.api.nvim_create_autocmd({ "BufWinLeave", "BufWritePost" }, {
+  group = fold_group,
+  pattern = "*",
+  callback = function()
+    -- silent! игнорирует ошибки, если файл нельзя сохранить (например, пустой буфер)
+    vim.cmd("silent! mkview")
+  end,
+})
+
+-- Восстанавливаем состояние вкладок при открытии файла
+vim.api.nvim_create_autocmd("BufWinEnter", {
+  group = fold_group,
+  pattern = "*",
+  callback = function()
+    vim.cmd("silent! loadview")
+  end,
+})
+

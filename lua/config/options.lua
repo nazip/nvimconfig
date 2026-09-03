@@ -62,7 +62,17 @@ vim.opt.fillchars = {
 	foldclose = "▸",
 }
 
-vim.opt_local.foldmethod = "indent"
-vim.opt_local.foldlevel = 20 -- Задаем высокий уровень вместо 99
-vim.opt_local.foldlevelstart = 20 -- Указываем Neovim держать эти уровни открытыми на старте
-vim.opt_local.foldenable = true
+-- vim.opt_local.foldmethod = "indent"
+-- vim.opt_local.foldlevel = 20 -- Задаем высокий уровень вместо 99
+-- vim.opt_local.foldlevelstart = 20 -- Указываем Neovim держать эти уровни открытыми на старте
+-- vim.opt_local.foldenable = true
+
+vim.opt.title = true
+vim.opt.titlestring = "   %{basename(getcwd())}"
+
+vim.opt.title = false
+
+vim.opt_local.foldmethod = "expr"
+vim.opt_local.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+

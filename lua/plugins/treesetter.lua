@@ -11,6 +11,15 @@ return {
 			"heex",
 			"javascript",
 			"html",
+			"css",
+			"json",
+			"markdown",
+			"markdown_inline",
+			"tsx",
+			"typescript",
+			"yaml",
+			"react",
+			"tsx",
 		},
 		auto_install = true,
 	},
@@ -67,17 +76,22 @@ return {
 			},
 		})
 
-		-- НАСТРОЙКА ИНКРЕМЕНТАЛЬНОГО ВЫДЕЛЕНИЯ (ПОЛНОЕ ИСКЛЮЧЕНИЕ ДЛЯ HTML)
+		-- НАСТРОЙКА ИНКРЕМЕНТАЛЬНОГО ВЫДЕЛЕНИЯ С УЧЕТОМ QUICKFIX И HTML
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = "*",
 			callback = function(ev)
-				-- ИСКЛЮЧЕНИЕ: Если файл HTML, мы вообще не трогаем Enter.
-				-- Он не будет переходить в визуальный режим и не перехватит работу других плагинов.
-				-- if ev.notmatch ~= "go" and ev.notmatch ~= "yaml" and ev.notmatch ~= "yml" then
-				-- 	return
-				-- end
+				-- ИСКЛЮЧЕНИЕ 1: Если файл HTML, мы вообще не трогаем Enter.
+				if ev.match == "html" then
+					return
+				end
 
-				-- Для ВСЕХ ОСТАЛЬНЫХ файлов настраиваем умное выделение по Enter
+				-- ИСКЛЮЧЕНИЕ 2: Если это окно ошибок (Quickfix), не переназначаем Enter!
+				-- Это позволит открывать файлы с ошибками по нажатию Enter.
+				if vim.bo[ev.buf].buftype == "quickfix" then
+					return
+				end
+
+				-- Для ВСЕХ ОСТАЛЬНЫХ рабочих файлов настраиваем умное выделение по Enter
 				local opts_local = { buffer = ev.buf, silent = true }
 
 				-- Normal режим: Нажали Enter -> выделился минимальный блок кода (перешли в Visual)

@@ -15,6 +15,12 @@ vim.keymap.set("n", "\\", ":split<CR>", { desc = "Horizontally split window" })
 -- NvimTree
 vim.keymap.set("n", "<C-n>", ":NvimTreeToggle<CR>", {})
 vim.keymap.set("n", "<leader>RR", ":NvimTreeRefresh<CR>", {})
+vim.keymap.set("n", "<leader>ll", ":vertical resize +5<CR>", {desc = "+width"})
+vim.keymap.set("n", "<leader>hh", ":vertical resize -5<CR>", {desc = "-width"})
+
+-- Toggle terminal
+vim.keymap.set({'t'}, '<leader>ll', [[<Cmd>resize +10<CR>]], { silent = true, desc = "Increase term height" })
+vim.keymap.set({'t'}, '<leader>hh', [[<Cmd>resize -10<CR>]], { silent = true, desc = "Decrease term height" })
 
 -- Dbee
 vim.keymap.set("n", "<Leader>OO", ':lua require("dbee").open()<CR>', { desc = "open Dbee" })
@@ -57,6 +63,9 @@ vim.keymap.set("n", "<Leader>bb", ":Atone toggle<CR>", { desc = "show keyboard b
 --find and replace
 vim.keymap.set("n", "<Leader>ff", ":GrugFar<CR>", { desc = "find and replace in project" })
 
+-- kulala copy as curl
+vim.keymap.set("n", "<Leader>kcp", "lua require('kulala').copy()", { desc = "copy request for run in curl" })
+
 -- yaml
 -- local function navigate_fold(direction)
 --   local cmd = "normal! " .. direction
@@ -82,3 +91,8 @@ vim.keymap.set("n", "<Leader>ff", ":GrugFar<CR>", { desc = "find and replace in 
 -- -- Keymaps
 -- vim.keymap.set('n', ']z', function() navigate_fold('j') end, { desc = 'Next closed fold' })
 -- vim.keymap.set('n', '[z', function() navigate_fold('k') end, { desc = 'Prev closed fold' })
+
+
+
+vim.keymap.set('n', '<Space>', 'za', { remap = false, silent = true, desc = 'Toggle fold' })
+
