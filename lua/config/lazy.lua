@@ -191,3 +191,26 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
   end,
 })
 
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "http",
+  callback = function()
+    -- Назначаем Ctrl + Enter для безопасного запуска запроса
+    vim.keymap.set("n", "<Enter>", function()
+      -- vim.schedule гарантирует, что окно UI откроется после 
+      -- завершения всех внутренних процессов ввода Neovim
+      vim.schedule(function()
+        require("kulala").run()
+      end)
+    end, { buffer = true, desc = "Run HTTP Request Safely" })
+  end,
+})
+
+-- Автоматически включаем нативную подсветку при открытии .http файлов
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "http",
+	callback = function(args)
+		pcall(vim.treesitter.start, args.buf)
+	end,
+})
+

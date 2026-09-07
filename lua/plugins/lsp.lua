@@ -13,6 +13,23 @@ return {
 
 		-- Useful status updates for LSP.
 		{ "j-hui/fidget.nvim", opts = {} },
+
+		-- ГРАФИЧЕСКИЙ ПРОСМОТР OPENAPI (SWAGGER UI)
+		{
+			"vinnymeller/swagger-preview.nvim",
+			-- Требуется npm (Node.js) для автоматической установки утилиты просмотра
+			build = "npm install -g swagger-ui-watcher",
+			config = function()
+				require("swagger-preview").setup({
+					port = 8000,
+					host = "localhost",
+				})
+			end,
+		},
+
+
+
+
 	},
 	config = function()
 		-- Brief aside: **What is LSP?**
@@ -201,6 +218,70 @@ return {
 			},
 		})
 
+		-- ==========================================
+		-- НАСТРОЙКА OpenAPI (Vacuum) И YAML СЕРВЕРОВ
+		-- ==========================================
+		
+		-- 1. Список серверов, которые Mason должен установить автоматически
+		local servers = {
+			vacuum = {}, -- Специализированный сервер для OpenAPI спецификаций
+			yamlls = {   -- Универсальный YAML-сервер с поддержкой OpenAPI схем
+				settings = {
+					yaml = {
+						schemas = {
+							-- Привязываем правила OpenAPI к файлам с соответствующим именем
+							["https://githubusercontent.com"] = {
+								"openapi.yaml",
+								"openapi.json",
+								"*api*.yaml",
+								"*api*.json",
+							},
+						},
+					},
+				},
+			},
+			-- Сюда вы можете дописать свои текущие серверы (например, gopls = {})
+		}
+
+		-- 2. Интеграция с Mason для автоматической установки
+		require("mason").setup()
+
+		-- Автоматически устанавливаем инструменты, если их нет
+		local ensure_installed = vim.tbl_keys(servers or {})
+		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
+
+		-- 3. Настройка серверов через blink.cmp и lspconfig
+		require("mason-lspconfig").setup({
+			handlers = {
+				function(server_name)
+					local server = servers[server_name] or {}
+					
+					-- Получаем дефолтные возможности (capabilities) от blink.cmp для автодополнения
+					server.capabilities = require("blink.cmp").get_lsp_capabilities(server.capabilities)
+					
+					-- Запускаем сервер через lspconfig
+					require("lspconfig")[server_name].setup(server)
+				end,
+			},
+		})
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		-- LSP servers and clients are able to communicate to each other what features they support.
 		--  By default, Neovim doesn't support everything that is in the LSP specification.
 		--  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
@@ -293,5 +374,27 @@ return {
 				end,
 			},
 		})
+
+		-- Нативная регистрация kulala_ls (без устаревшего lspconfig)
+		-- Поддерживается встроенным движком Neovim 0.12+
+		vim.api.nvim_create_autocmd("FileType", {
+			pattern = "http",
+			callback = function(args)
+				-- Получаем дефолтные возможности автодополнения от blink.cmp
+				local capabilities = vim.lsp.protocol.make_client_capabilities()
+				if pcall(require, "blink.cmp") then
+					capabilities = require("blink.cmp").get_lsp_capabilities(capabilities)
+				end
+
+				-- Нативно запускаем языковой сервер для текущего http-буфера
+				vim.lsp.start({
+					name = "kulala_ls",
+					cmd = { "kulala-ls", "--stdio" },
+					capabilities = capabilities,
+					root_dir = vim.fs.root(args.buf, { ".git" }) or vim.uv.cwd(),
+				})
+			end,
+		})
+
 	end,
 }

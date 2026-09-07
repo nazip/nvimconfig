@@ -70,9 +70,9 @@ vim.opt.fillchars = {
 vim.opt.title = true
 vim.opt.titlestring = "   %{basename(getcwd())}"
 
-vim.opt.title = false
-
-vim.opt_local.foldmethod = "expr"
-vim.opt_local.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-vim.opt.foldlevel = 99
+-- vim.opt.title = false
+--
+-- vim.opt_local.foldmethod = "expr"
+-- vim.opt_local.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+-- vim.opt.foldlevel = 99
 

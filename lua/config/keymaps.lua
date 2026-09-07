@@ -94,5 +94,5 @@ vim.keymap.set("n", "<Leader>kcp", "lua require('kulala').copy()", { desc = "cop
 
 
 
-vim.keymap.set('n', '<Space>', 'za', { remap = false, silent = true, desc = 'Toggle fold' })
+-- vim.keymap.set('n', '<Space>', 'za', { remap = false, silent = true, desc = 'Toggle fold' })
 

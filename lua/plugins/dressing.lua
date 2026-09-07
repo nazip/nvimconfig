@@ -1,4 +1,10 @@
 return {
   'stevearc/dressing.nvim',
-  opts = {},
+  opts = {
+    select = {
+      backend = { "builtin", "telescope" }, -- ставим встроенный в приоритет
+    },
+  },
 }
+
+
