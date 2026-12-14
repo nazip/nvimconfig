@@ -17,14 +17,15 @@ vim.keymap.set("n", "<C-n>", ":NvimTreeToggle<CR>", {})
 vim.keymap.set("n", "<leader>RR", ":NvimTreeRefresh<CR>", {})
 vim.keymap.set("n", "<leader>ll", ":vertical resize +5<CR>", {desc = "+width"})
 vim.keymap.set("n", "<leader>hh", ":vertical resize -5<CR>", {desc = "-width"})
+vim.keymap.set("n", "<leader>cc", ":NvimTreeCollapse<CR>", {desc = "nvim tree collapse all"})
 
 -- Toggle terminal
 vim.keymap.set({'t'}, '<leader>ll', [[<Cmd>resize +10<CR>]], { silent = true, desc = "Increase term height" })
 vim.keymap.set({'t'}, '<leader>hh', [[<Cmd>resize -10<CR>]], { silent = true, desc = "Decrease term height" })
 
--- Dbee
-vim.keymap.set("n", "<Leader>OO", ':lua require("dbee").open()<CR>', { desc = "open Dbee" })
-vim.keymap.set("n", "<Leader>O-", ':lua require("dbee").close()<CR>', { desc = "close Dbee" })
+-- NeoSql
+vim.keymap.set("n", "<Leader>OO", ':NeoSqlOpen<CR>', { desc = "open NeoSql" })
+vim.keymap.set("n", "<Leader>O-", ':NeoSqlClose<CR>', { desc = "close NeoSql" })
 
 -- golang
 vim.keymap.set("n", "<Leader>gR", ":GoRun ./cmd <CR>", { desc = "run Go file (from cmd)" })
